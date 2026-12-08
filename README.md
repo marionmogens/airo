@@ -12,8 +12,10 @@ di dalam ruangan (CO2 dan PM2.5), lalu memberi saran yang bisa langsung dilakuka
 - **Simulasi**: ubah jumlah orang, durasi, dan ventilasi; lihat proyeksi CO2 3 jam ke depan
   dan bandingkan tindakan.
 - **Perjalanan**: level Aro (Tunas sampai Pohon Rindang), streak harian, lencana, riwayat.
-- **Ruangan**: tambah/ubah ruangan dengan preset (kamar, kelas, kantor, dll.), pilih kota,
+- **Lokasi bebas**: pakai GPS atau cari nama kota/daerah apa pun (Open-Meteo Geocoding).
+- **Ruangan**: tambah/ubah ruangan dengan preset (kamar, kelas, kantor, dll.),
   mode sensitif (asma, anak, lansia).
+- **Login**: email dan kata sandi lewat Supabase, atau lanjut sebagai tamu.
 - Data tersimpan di perangkat (shared_preferences).
 
 ## Menjalankan
@@ -26,15 +28,50 @@ flutter run
 flutter test                               # uji mesin perhitungan
 ```
 
-Butuh internet untuk data udara luar dan font (Nunito via google_fonts). Tanpa internet,
-aplikasi memakai data contoh dan menandainya.
+Hapus `test/widget_test.dart` jika muncul setelah `flutter create` (merujuk `MyApp`).
+
+### Izin lokasi (agar tombol "Pakai lokasi saya" jalan)
+
+Android, di `android/app/src/main/AndroidManifest.xml`, di dalam `<manifest>`:
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+```
+
+iOS, di `ios/Runner/Info.plist`:
+
+```xml
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Airo memakai lokasimu untuk menampilkan kualitas udara di sekitarmu.</string>
+```
+
+Tanpa izin ini aplikasi tetap bisa dipakai: pengguna cukup mencari nama kota.
+
+### Login Supabase (opsional)
+
+1. Buat proyek di supabase.com, salin **Project URL** dan **anon key** (Project Settings > API).
+2. Untuk pengembangan, matikan "Confirm email" di Authentication > Providers > Email.
+3. Jalankan:
+
+```bash
+flutter run --dart-define=SUPABASE_URL=https://xxxx.supabase.co --dart-define=SUPABASE_ANON_KEY=eyJ...
+```
+
+Tanpa dua nilai itu, login nonaktif dan aplikasi berjalan sebagai tamu. Jangan pernah
+memakai kunci `service_role` di aplikasi. `supabase/schema.sql` menyiapkan tabel
+`user_state` (dengan Row Level Security) untuk sinkronisasi data di tahap berikutnya.
+
+Butuh internet untuk data udara luar, pencarian lokasi, dan font (Nunito via google_fonts).
+Tanpa internet, aplikasi memakai data contoh dan menandainya.
 
 ## Struktur
 
 ```
 lib/
   models/      RoomModel, AirAction, AirEvaluation, ActionLog (murni Dart)
-  services/    air_engine_service (model fisika), ispu, journey, outdoor_air_service, storage_service
+  services/    air_engine_service (model fisika), ispu, journey, outdoor_air_service,
+               place_service, location_service, auth_service, storage_service
   state/       AppState (ChangeNotifier)
   theme/       AiroColors dan tema (satu sumber warna)
   widgets/     AroMascot, ScoreRing, charts, AiroCard, celebration

@@ -3,18 +3,19 @@ import 'package:google_fonts/google_fonts.dart';
 
 /// Satu sumber warna untuk seluruh aplikasi, supaya konsisten.
 class AiroColors {
-  static const ink = Color(0xFF12343B);
-  static const muted = Color(0xFF5B7A80);
-  static const bg = Color(0xFFF0F8F7);
+  static const ink = Color(0xFF17352B);
+  static const muted = Color(0xFF5A7A6A);
+  static const bg = Color(0xFFF1F9F3);
   static const surface = Colors.white;
-  static const line = Color(0xFFDCEBE9);
-  static const primary = Color(0xFF12A594); // embun
-  static const primaryDark = Color(0xFF0B7F73);
+  static const line = Color(0xFFD8EBDD);
+  static const mint = Color(0xFFDDF3E4);
+  static const primary = Color(0xFF1E9E5A); // daun
+  static const primaryDark = Color(0xFF137A43);
   static const sun = Color(0xFFFFC857); // aksen hangat maskot
   static const sky = Color(0xFFCDEBF2);
 
   // Status ruangan
-  static const aman = Color(0xFF12A594);
+  static const aman = Color(0xFF1E9E5A);
   static const sirkulasi = Color(0xFFE9A914);
   static const waspada = Color(0xFFEE7B30);
   static const tidakSehat = Color(0xFFE5484D);
@@ -36,7 +37,7 @@ class AiroColors {
   static Color inkForStatus(String status) {
     switch (status) {
       case 'Aman':
-        return const Color(0xFF0B7F73);
+        return const Color(0xFF137A43);
       case 'Perlu Sirkulasi':
         return const Color(0xFF8A5F00);
       case 'Waspada':

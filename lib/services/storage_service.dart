@@ -2,8 +2,13 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Penyimpanan lokal. Setiap akun punya kunci sendiri supaya data tidak tercampur
+/// jika beberapa orang memakai HP yang sama.
 class StorageService {
-  static const _key = 'airo_state_v1';
+  final String _key;
+  StorageService(String userId) : _key = 'airo_state_v2_$userId';
+
+  static const _guestKey = 'airo_guest_choice';
 
   Future<Map<String, dynamic>?> read() async {
     try {
@@ -23,5 +28,21 @@ class StorageService {
     } catch (_) {
       // Gagal menyimpan tidak boleh menjatuhkan aplikasi.
     }
+  }
+
+  static Future<bool> readGuest() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_guestKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> writeGuest(bool v) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_guestKey, v);
+    } catch (_) {}
   }
 }

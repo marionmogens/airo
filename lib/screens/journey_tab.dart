@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../models/room_model.dart';
 import '../services/journey.dart';
 import '../state/app_state.dart';
 import '../theme/airo_theme.dart';
 import '../widgets/airo_card.dart';
 import '../widgets/aro_mascot.dart';
-import '../models/room_model.dart';
 
 /// Gamifikasi ringan: level Aro, streak harian, lencana, dan riwayat tindakan.
 class JourneyTab extends StatelessWidget {

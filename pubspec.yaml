@@ -1,7 +1,7 @@
 name: airo
 description: Airo - teman pemantau kualitas udara ruangan dan luar ruangan, dengan maskot Aro.
 publish_to: "none"
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.5.0
@@ -13,6 +13,8 @@ dependencies:
   intl: ^0.19.0
   shared_preferences: ^2.3.2
   google_fonts: ^6.2.1
+  geolocator: ^13.0.2
+  supabase_flutter: ^2.8.0
 
 dev_dependencies:
   flutter_test:
@@ -29,5 +31,5 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/icon/airo_icon.png"
-  adaptive_icon_background: "#12A594"
+  adaptive_icon_background: "#1E9E5A"
   adaptive_icon_foreground: "assets/icon/airo_foreground.png"

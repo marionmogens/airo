@@ -2,16 +2,29 @@ import 'package:flutter/material.dart';
 
 import '../data/content.dart';
 import '../models/room_model.dart';
+import '../services/auth_service.dart';
 import '../state/app_state.dart';
 import '../theme/airo_theme.dart';
 import '../widgets/airo_card.dart';
+import '../widgets/location_picker.dart';
 
 class RoomsTab extends StatelessWidget {
   final AppState state;
-  const RoomsTab({super.key, required this.state});
+  final String? email;
+  final VoidCallback? onSignOut;
+  final VoidCallback? onLogin;
+
+  const RoomsTab({
+    super.key,
+    required this.state,
+    this.email,
+    this.onSignOut,
+    this.onLogin,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final p = state.place;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
@@ -20,23 +33,43 @@ class RoomsTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SectionTitle('Lokasi udara luar'),
-              const SizedBox(height: 6),
-              DropdownButton<int>(
-                isExpanded: true,
-                value: state.cityIndex,
-                underline: const SizedBox.shrink(),
-                items: [
-                  for (int i = 0; i < cities.length; i++)
-                    DropdownMenuItem<int>(
-                      value: i,
-                      child: Text(cities[i].name),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.place_rounded,
+                    color: AiroColors.primaryDark,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          p?.name ?? 'Belum dipilih',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                          ),
+                        ),
+                        if (p != null && p.subtitle.isNotEmpty)
+                          Text(
+                            p.subtitle,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AiroColors.muted,
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => showLocationPicker(context, state),
+                    child: const Text('Ganti'),
+                  ),
                 ],
-                onChanged: (v) {
-                  if (v != null) state.setCity(v);
-                },
               ),
-              const Divider(height: 20),
+              const Divider(height: 24),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text(
@@ -53,6 +86,55 @@ class RoomsTab extends StatelessWidget {
             ],
           ),
         ),
+        if (AuthService.enabled) ...[
+          const SizedBox(height: 12),
+          AiroCard(
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.account_circle_outlined,
+                  color: AiroColors.primaryDark,
+                  size: 32,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        email != null ? 'Akun' : 'Mode tamu',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
+                      ),
+                      Text(
+                        email ?? 'Datamu hanya tersimpan di HP ini.',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AiroColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (email != null && onSignOut != null)
+                  OutlinedButton(
+                    onPressed: onSignOut,
+                    child: const Text('Keluar'),
+                  )
+                else if (onLogin != null)
+                  FilledButton(
+                    onPressed: onLogin,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    child: const Text('Masuk'),
+                  ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         const SectionTitle('Ruanganku'),
         const SizedBox(height: 8),

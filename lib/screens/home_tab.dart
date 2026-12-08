@@ -12,6 +12,7 @@ import '../widgets/airo_card.dart';
 import '../widgets/aro_mascot.dart';
 import '../widgets/celebration.dart';
 import '../widgets/charts.dart';
+import '../widgets/location_picker.dart';
 import '../widgets/score_ring.dart';
 
 class HomeTab extends StatefulWidget {
@@ -94,6 +95,8 @@ class _HomeTabState extends State<HomeTab> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
+          _locationPill(context, state),
+          const SizedBox(height: 10),
           _roomChips(state),
           const SizedBox(height: 12),
           _hero(room, eval, color, inkColor),
@@ -106,6 +109,52 @@ class _HomeTabState extends State<HomeTab> {
           const SizedBox(height: 12),
           _tipCard(),
         ],
+      ),
+    );
+  }
+
+  Widget _locationPill(BuildContext context, AppState state) {
+    final p = state.place;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: () => showLocationPicker(context, state),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: AiroColors.line),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.place_rounded,
+                size: 18,
+                color: AiroColors.primaryDark,
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  p == null
+                      ? 'Pilih lokasi'
+                      : (p.subtitle.isEmpty
+                            ? p.name
+                            : '${p.name}, ${p.subtitle.split(', ').first}'),
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 2),
+              const Icon(Icons.expand_more_rounded, size: 18),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -427,7 +476,7 @@ class _HomeTabState extends State<HomeTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionTitle(
-            'Udara luar · ${state.city.name}',
+            'Udara luar · ${(state.place?.name ?? '')}',
             trailing: state.loadingOutdoor
                 ? const SizedBox(
                     width: 20,
@@ -598,8 +647,8 @@ class _HomeTabState extends State<HomeTab> {
 
   Widget _tipCard() {
     return AiroCard(
-      color: AiroColors.sky.withValues(alpha: 0.45),
-      borderColor: AiroColors.sky,
+      color: AiroColors.mint,
+      borderColor: AiroColors.line,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

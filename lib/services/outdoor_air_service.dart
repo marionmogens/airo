@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../data/content.dart';
+import '../models/place.dart';
 
 /// Data udara luar ruangan (PM2.5 saat ini dan prakiraan per jam).
 class OutdoorAir {
@@ -52,11 +52,11 @@ class OutdoorAir {
 
 class OutdoorAirService {
   /// Mengambil data dari Open-Meteo Air Quality API (tanpa API key).
-  static Future<OutdoorAir> fetch(City city) async {
+  static Future<OutdoorAir> fetch(Place place) async {
     try {
       final uri = Uri.parse(
         'https://air-quality-api.open-meteo.com/v1/air-quality'
-        '?latitude=${city.lat}&longitude=${city.lon}'
+        '?latitude=${place.lat}&longitude=${place.lon}'
         '&current=pm2_5,pm10,us_aqi&hourly=pm2_5'
         '&forecast_days=2&timezone=auto',
       );

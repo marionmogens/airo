@@ -3,25 +3,38 @@ import 'package:flutter/material.dart';
 import '../state/app_state.dart';
 import '../theme/airo_theme.dart';
 import '../widgets/aro_mascot.dart';
+import '../widgets/location_picker.dart';
 import 'home_tab.dart';
 import 'journey_tab.dart';
 import 'rooms_tab.dart';
 import 'simulation_tab.dart';
 
 class MainNavScreen extends StatefulWidget {
-  const MainNavScreen({super.key});
+  final String userId;
+  final String? email;
+  final VoidCallback? onSignOut;
+  final VoidCallback? onLogin;
+
+  const MainNavScreen({
+    super.key,
+    required this.userId,
+    this.email,
+    this.onSignOut,
+    this.onLogin,
+  });
 
   @override
   State<MainNavScreen> createState() => _MainNavScreenState();
 }
 
 class _MainNavScreenState extends State<MainNavScreen> {
-  final AppState _state = AppState();
+  late final AppState _state;
   int _index = 0;
 
   @override
   void initState() {
     super.initState();
+    _state = AppState(userId: widget.userId);
     _state.init();
   }
 
@@ -57,6 +70,10 @@ class _MainNavScreenState extends State<MainNavScreen> {
           );
         }
 
+        if (_state.place == null) {
+          return LocationOnboarding(state: _state);
+        }
+
         final eval = _state.evaluation;
         return Scaffold(
           appBar: AppBar(
@@ -79,7 +96,12 @@ class _MainNavScreenState extends State<MainNavScreen> {
               HomeTab(state: _state),
               SimulationTab(state: _state),
               JourneyTab(state: _state),
-              RoomsTab(state: _state),
+              RoomsTab(
+                state: _state,
+                email: widget.email,
+                onSignOut: widget.onSignOut,
+                onLogin: widget.onLogin,
+              ),
             ],
           ),
           bottomNavigationBar: NavigationBar(

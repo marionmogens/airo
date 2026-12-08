@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../data/content.dart';
+import '../models/place.dart';
 import '../models/room_model.dart';
 import '../services/air_engine_service.dart';
 import '../services/journey.dart';
@@ -25,19 +25,21 @@ class ActionResult {
 }
 
 class AppState extends ChangeNotifier {
-  final StorageService _storage = StorageService();
+  final StorageService _storage;
+
+  AppState({String userId = 'guest'}) : _storage = StorageService(userId);
 
   List<RoomModel> rooms = [];
   List<ActionLog> logs = [];
   int activeRoomIndex = 0;
   bool sensitive = false;
-  int cityIndex = 0;
+  Place? place;
+  List<Place> recentPlaces = [];
   OutdoorAir outdoor = OutdoorAir.fallback();
   bool loadingOutdoor = false;
   bool ready = false;
 
   RoomModel get activeRoom => rooms[activeRoomIndex];
-  City get city => cities[cityIndex];
   int get points => logs.fold(0, (sum, l) => sum + l.points);
   int get level => levelIndex(points);
   int get streak => streakDays(logs, DateTime.now());
@@ -59,7 +61,11 @@ class AppState extends ChangeNotifier {
             .map((e) => ActionLog.fromJson(e as Map<String, dynamic>))
             .toList();
         sensitive = (data['sensitive'] as bool?) ?? false;
-        cityIndex = ((data['cityIndex'] as num?) ?? 0).toInt();
+        final pj = data['place'];
+        if (pj is Map<String, dynamic>) place = Place.fromJson(pj);
+        recentPlaces = ((data['recentPlaces'] as List?) ?? [])
+            .map((e) => Place.fromJson(e as Map<String, dynamic>))
+            .toList();
         activeRoomIndex = ((data['activeRoomIndex'] as num?) ?? 0).toInt();
       } catch (_) {
         rooms = [];
@@ -67,13 +73,12 @@ class AppState extends ChangeNotifier {
       }
     }
     if (rooms.isEmpty) rooms = _defaultRooms();
-    if (cityIndex < 0 || cityIndex >= cities.length) cityIndex = 0;
     if (activeRoomIndex < 0 || activeRoomIndex >= rooms.length) {
       activeRoomIndex = 0;
     }
     ready = true;
     notifyListeners();
-    refreshOutdoor();
+    if (place != null) refreshOutdoor();
   }
 
   List<RoomModel> _defaultRooms() => [
@@ -101,9 +106,11 @@ class AppState extends ChangeNotifier {
   ];
 
   Future<void> refreshOutdoor() async {
+    final p = place;
+    if (p == null) return;
     loadingOutdoor = true;
     notifyListeners();
-    outdoor = await OutdoorAirService.fetch(city);
+    outdoor = await OutdoorAirService.fetch(p);
     loadingOutdoor = false;
     notifyListeners();
   }
@@ -124,8 +131,12 @@ class AppState extends ChangeNotifier {
     touch();
   }
 
-  void setCity(int i) {
-    cityIndex = i;
+  void setPlace(Place p) {
+    place = p;
+    recentPlaces.removeWhere((x) => x.sameAs(p));
+    recentPlaces.insert(0, p);
+    if (recentPlaces.length > 5) recentPlaces = recentPlaces.sublist(0, 5);
+    outdoor = OutdoorAir.fallback();
     touch();
     refreshOutdoor();
   }
@@ -198,7 +209,8 @@ class AppState extends ChangeNotifier {
     'rooms': rooms.map((r) => r.toJson()).toList(),
     'logs': logs.map((l) => l.toJson()).toList(),
     'sensitive': sensitive,
-    'cityIndex': cityIndex,
+    'place': place?.toJson(),
+    'recentPlaces': recentPlaces.map((x) => x.toJson()).toList(),
     'activeRoomIndex': activeRoomIndex,
   });
 }
